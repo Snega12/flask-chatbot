@@ -5,6 +5,14 @@ A Flask and Socket.IO chat app for a small ice cream shop. Customers can tap a s
 > **You** — Do you offer vegan ice cream?
 > **Scoop** — Yes, we offer a selection of vegan ice creams made from plant-based ingredients.
 
+## Demo
+
+[![Watch the Scoop walkthrough](docs/preview.jpg)](https://snega12.github.io/flask-chatbot/)
+
+**[▶ Watch the 19-second demo](https://snega12.github.io/flask-chatbot/)** · [Download MP4](https://github.com/Snega12/flask-chatbot/raw/refs/heads/main/docs/demo.mp4)
+
+Check shop hours, type a question about vegan ice cream and find out where to collect an order.
+
 ## Run locally
 
 Use Python 3.10 or newer in the repository root.
