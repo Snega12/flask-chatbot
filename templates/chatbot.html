@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoop · Ice cream FAQ</title>
+<style>
+* { box-sizing: border-box }
+body { margin:0; background:#fff3e6; color:#372236; font:16px/1.5 system-ui,sans-serif; min-height:100dvh; display:grid; place-items:center }
+main { width:min(94%,510px); background:#fff; border:1px solid #ebd5d1; border-radius:26px; overflow:hidden; box-shadow:0 18px 55px #793c5714 }
+header { display:flex; align-items:center; gap:14px; padding:22px; background:#592644; color:white }
+h1,p { margin:0 } h1 { font-size:23px; letter-spacing:-.7px }
+header span { background:#ffcfcd; border-radius:50%; font-size:30px; width:54px; text-align:center; line-height:54px }
+#status { font-size:13px; color:#ffdadb }
+#messages { height:clamp(180px,43dvh,420px); padding:22px; overflow-y:auto }
+#messages p { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px 16px; margin-bottom:14px; background:#fff0ed; border-radius:18px 18px 18px 4px; max-width:88%; width:fit-content }
+#messages .user { margin-left:auto; color:white; background:#70315a; border-radius:18px 18px 4px 18px }
+nav,form { display:flex; gap:8px; padding:0 18px 16px; flex-wrap:wrap }
+button,input { font:inherit; border:1px solid #e2c7d3; border-radius:24px; padding:10px 14px }
+button { cursor:pointer; background:white; color:#732756; font-weight:600; font-size:14px }
+button:hover { background:#ffefed } button:disabled { opacity:.55; cursor:default }
+form { border-top:1px solid #f0e1e7; padding-top:16px }
+input { min-width:0; flex:1 } form button { background:#592644; color:white; padding-inline:20px } form button:hover { background:#833967 }
+</style>
+</head>
+<body>
+<main>
+  <header><span aria-hidden="true">🍦</span><div><h1>Scoop</h1><p id="status" role="status">Connecting…</p></div></header>
+  <div id="messages" role="log" aria-label="Conversation">
+    <p>Hi! What would you like to know about our ice cream? Pick a topic or ask me a question.</p>
+  </div>
+  <nav aria-label="Suggested questions">
+    <button disabled>Flavors</button><button disabled>Hours</button><button disabled>Delivery</button><button disabled>Vegan</button>
+  </nav>
+  <form><input aria-label="Ask a question" placeholder="Ask a question…" maxlength="500" required autocomplete="off"><button disabled>Send</button></form>
+</main>
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+const input = document.querySelector('input');
+const messages = document.getElementById('messages');
+const statusLine = document.getElementById('status');
+function connection(ready) {
+  statusLine.textContent = ready ? 'Ice cream FAQ · Online' : 'Offline · Check your connection and reload';
+  document.querySelectorAll('button').forEach(button => button.disabled = !ready);
+}
+function append(text, sender) {
+  const bubble = document.createElement('p');
+  bubble.className = sender;
+  bubble.textContent = text;
+  messages.appendChild(bubble);
+  messages.scrollTop = messages.scrollHeight;
+}
+if (typeof io === 'undefined') {
+  connection(false);
+} else {
+  const socket = io();
+  socket.on('connect', () => connection(true));
+  socket.on('disconnect', () => connection(false));
+  socket.on('connect_error', () => connection(false));
+  socket.on('response', answer => append(answer, 'bot'));
+  function send(text) {
+    if (!socket.connected || !text.trim()) return;
+    append(text.trim(), 'user');
+    socket.emit('message', text.trim());
+  }
+  document.querySelectorAll('nav button').forEach(button => {
+    button.onclick = () => send(button.textContent);
+  });
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    if (!socket.connected) return;
+    send(input.value);
+    input.value = '';
+    input.focus();
+  };
+}
+</script>
+</body>
+</html>
